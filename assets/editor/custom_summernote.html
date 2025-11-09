@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <title>Light HTML Editor</title>
+  <script src="jquery-3.6.0.min.js"></script>
+  <link href="summernote-lite.min.css" rel="stylesheet">
+  <script src="summernote-lite.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #fff;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+    .note-toolbar, .note-statusbar, .note-resizebar { display: none !important; }
+    .note-editor.note-frame { border: none !important; box-shadow: none !important; }
+  </style>
+</head>
+<body>
+<div id="summernote"></div>
+<script>
+    let debounceTimer;
+    function sendContent() {
+      if (window.flutter_inappwebview) {
+        window.flutter_inappwebview.callHandler('textChanged', $('#summernote').summernote('code'));
+      }
+    }
+    $(document).ready(function() {
+      $('#summernote').summernote({
+        placeholder: 'Nhập mô tả...',
+        height: window.innerHeight - 60,
+        toolbar: false,
+        callbacks: {
+          onChange: function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(sendContent, 400); // debounce 400ms
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
